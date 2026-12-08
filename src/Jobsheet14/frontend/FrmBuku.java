@@ -1,8 +1,6 @@
 package Jobsheet14.frontend;
 
 import Jobsheet14.backend.*;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -42,15 +40,19 @@ public class FrmBuku extends JFrame {
             add(l);
         }
 
+        txtIdBuku.setText("");
         txtIdBuku.setEnabled(false);
         txtIdBuku.setBounds(130, 20, 80, 25);
         add(txtIdBuku);
         cmbKategori.setBounds(130, 55, 200, 25);
         add(cmbKategori);
+        txtIdBuku.setText("");
         txtJudul.setBounds(130, 90, 440, 25);
         add(txtJudul);
+        txtIdBuku.setText("");
         txtPenerbit.setBounds(130, 125, 200, 25);
         add(txtPenerbit);
+        txtIdBuku.setText("");
         txtPenulis.setBounds(130, 160, 200, 25);
         add(txtPenulis);
 
@@ -65,112 +67,118 @@ public class FrmBuku extends JFrame {
         btnCari.setBounds(490, 240, 80, 28);
         add(btnCari);
 
+        tblBuku.setModel(new DefaultTableModel(
+                new Object[][]{},
+                new String[]{"Title 1", "Title 2", "Title 3", "Title 4"}
+        ));
         JScrollPane scroll = new JScrollPane(tblBuku);
         scroll.setBounds(20, 285, 550, 230);
         add(scroll);
 
-        btnSimpan.addActionListener(e -> btnSimpanActionPerformed());
-        btnHapus.addActionListener(e -> btnHapusActionPerformed());
-        btnTambahBaru.addActionListener(e -> kosongkanForm());
-        btnCari.addActionListener(e -> cari(txtCari.getText()));
-        tblBuku.addMouseListener(new MouseAdapter() {
+        btnSimpan.addActionListener(evt -> btnSimpanActionPerformed(evt));
+        btnHapus.addActionListener(evt -> btnHapusActionPerformed(evt));
+        btnTambahBaru.addActionListener(evt -> btnTambahBaruActionPerformed(evt));
+        btnCari.addActionListener(evt -> btnCariActionPerformed(evt));
+        tblBuku.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
-            public void mouseClicked(MouseEvent evt) {
-                tblBukuMouseClicked();
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblBukuMouseClicked(evt);
             }
         });
     }
 
     public void kosongkanForm() {
         txtIdBuku.setText("0");
-        if (cmbKategori.getItemCount() > 0) {
-            cmbKategori.setSelectedIndex(0);
-        }
+        cmbKategori.setSelectedIndex(0);
         txtJudul.setText("");
         txtPenulis.setText("");
         txtPenerbit.setText("");
     }
 
     public void tampilkanData() {
-        isiTabel(new Buku().getAll());
-    }
-
-    public void cari(String keyword) {
-        isiTabel(new Buku().search(keyword));
-    }
-
-    private void isiTabel(ArrayList<Buku> list) {
         String[] kolom = {"ID", "Kategori", "Judul", "Penulis", "Penerbit"};
+        ArrayList<Buku> list = new Buku().getAll();
         Object rowData[] = new Object[5];
 
         tblBuku.setModel(new DefaultTableModel(new Object[][]{}, kolom));
 
-        for (Buku b : list) {
-            rowData[0] = b.getIdbuku();
-            rowData[1] = b.getKategori().getNama();
-            rowData[2] = b.getJudul();
-            rowData[3] = b.getPenulis();
-            rowData[4] = b.getPenerbit();
+        for (int i = 0; i < list.size(); i++) {
+            rowData[0] = list.get(i).getIdbuku();
+            rowData[1] = list.get(i).getKategori().getNama();
+            rowData[2] = list.get(i).getJudul();
+            rowData[3] = list.get(i).getPenulis();
+            rowData[4] = list.get(i).getPenerbit();
+            
+            ((DefaultTableModel) tblBuku.getModel()).addRow(rowData);
+        }
+    }
+
+    public void cari(String keyword) {
+        String[] kolom = {"ID", "Kategori", "Judul", "Penulis", "Penerbit"};
+        ArrayList<Buku> list = new Buku().search(keyword);
+        Object rowData[] = new Object[5];
+
+        tblBuku.setModel(new DefaultTableModel(new Object[][]{}, kolom));
+
+        for (Buku buku : list) {
+            rowData[0] = buku.getIdbuku();
+            rowData[1] = buku.getKategori().getNama();
+            rowData[2] = buku.getJudul();
+            rowData[3] = buku.getPenulis();
+            rowData[4] = buku.getPenerbit();
+
             ((DefaultTableModel) tblBuku.getModel()).addRow(rowData);
         }
     }
 
     public void tampilkanCmbKategori() {
-        cmbKategori.setModel(new DefaultComboBoxModel<>(
-                new Kategori().getAll().toArray(new Kategori[0])));
+        cmbKategori.setModel(new DefaultComboBoxModel (new Kategori().getAll().toArray()));
     }
 
-    private void btnSimpanActionPerformed() {
-        Kategori kat = (Kategori) cmbKategori.getSelectedItem();
-        if (kat == null) {
-            JOptionPane.showMessageDialog(this, "Belum ada kategori. Isi data kategori dulu lewat FrmKategori.");
-            return;
-        }
-        if (txtJudul.getText().trim().isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Judul buku harus diisi.");
-            return;
-        }
+    private void btnSimpanActionPerformed(java.awt.event.ActionEvent evt) {
         Buku buku = new Buku();
         buku.setIdbuku(Integer.parseInt(txtIdBuku.getText()));
-        buku.setKategori(kat);
+        buku.setKategori((Kategori) cmbKategori.getSelectedItem());
         buku.setJudul(txtJudul.getText());
         buku.setPenulis(txtPenulis.getText());
         buku.setPenerbit(txtPenerbit.getText());
         buku.save();
 
         txtIdBuku.setText(Integer.toString(buku.getIdbuku()));
+
         tampilkanData();
     }
 
-    private void btnHapusActionPerformed() {
+    private void btnHapusActionPerformed(java.awt.event.ActionEvent evt) {
         DefaultTableModel model = (DefaultTableModel) tblBuku.getModel();
         int row = tblBuku.getSelectedRow();
-        if (row < 0) {
-            JOptionPane.showMessageDialog(this, "Pilih data di tabel terlebih dahulu.");
-            return;
-        }
-        Buku buku = new Buku().getById(Integer.parseInt(model.getValueAt(row, 0).toString()));
+
+        Buku buku = new Buku(). getById(Integer.parseInt(model.getValueAt(row, 0).toString()));
         buku.delete();
         kosongkanForm();
         tampilkanData();
     }
 
-    private void tblBukuMouseClicked() {
+    private void btnTambahBaruActionPerformed(java.awt.event.ActionEvent evt) {
+        kosongkanForm();
+    }
+
+    private void btnCariActionPerformed(java.awt.event.ActionEvent evt) {
+        cari(txtCari.getText());
+    }
+
+    private void tblBukuMouseClicked(java.awt.event.MouseEvent evt) {
         DefaultTableModel model = (DefaultTableModel) tblBuku.getModel();
         int row = tblBuku.getSelectedRow();
         if (row < 0) {
             return;
         }
-        Buku buku = new Buku().getById(Integer.parseInt(model.getValueAt(row, 0).toString()));
+        Buku buku = new Buku();
+
+        buku = buku.getById(Integer.parseInt(model.getValueAt(row, 0).toString()));
 
         txtIdBuku.setText(String.valueOf(buku.getIdbuku()));
-        // pilih item combo berdasarkan id kategori (objek hasil getById berbeda instance dengan isi combo)
-        for (int i = 0; i < cmbKategori.getItemCount(); i++) {
-            if (cmbKategori.getItemAt(i).getIdkategori() == buku.getKategori().getIdkategori()) {
-                cmbKategori.setSelectedIndex(i);
-                break;
-            }
-        }
+        cmbKategori.getModel().setSelectedItem(buku.getKategori());
         txtJudul.setText(buku.getJudul());
         txtPenerbit.setText(buku.getPenerbit());
         txtPenulis.setText(buku.getPenulis());
