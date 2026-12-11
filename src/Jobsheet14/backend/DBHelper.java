@@ -8,8 +8,8 @@ public class DBHelper {
         if (koneksi == null) {
             try {
                 String url = "jdbc:mariadb://127.0.0.1:3306/dbperpus";
-                String user = "root";
-                String password = "";
+                String user = "perpus";
+                String password = "perpus123";
 
                 Class.forName("org.mariadb.jdbc.Driver");
 
