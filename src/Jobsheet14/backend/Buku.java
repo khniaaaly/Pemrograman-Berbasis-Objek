@@ -35,7 +35,7 @@ public class Buku {
     }
 
     public String getPenerbit() {
-        return judul;
+        return penerbit;
     }
 
     public void setPenerbit(String penerbit) {
@@ -43,7 +43,7 @@ public class Buku {
     }
 
     public String getPenulis() {
-        return judul;
+        return penulis;
     }
 
     public void setPenulis(String penulis) {
@@ -113,6 +113,7 @@ public class Buku {
                 buku.setJudul(rs.getString("judul"));
                 buku.setPenerbit(rs.getString("penerbit"));
                 buku.setPenulis(rs.getString("penulis"));
+                ListBuku.add(buku);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -145,6 +146,7 @@ public class Buku {
                 buku.setJudul(rs.getString("judul"));
                 buku.setPenerbit(rs.getString("penerbit"));
                 buku.setPenulis(rs.getString("penulis"));
+                ListBuku.add(buku);
             }
         } catch (Exception e) {
             e.printStackTrace();
